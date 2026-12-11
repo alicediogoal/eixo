@@ -59,14 +59,16 @@ textarea{min-height:90px;resize:vertical}.two{display:grid;grid-template-columns
 .ck{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--bd)}.ck input{width:20px;margin:0}.ck span{flex:1}.ck i{color:var(--mu);font-style:normal;cursor:pointer;padding:4px}
 .ad{display:flex;gap:8px}.ad button{width:46px;border:0;border-radius:12px;background:var(--ac);color:#fff;font-size:22px;margin-top:4px}
 .emp{text-align:center;color:var(--mu);padding:18px}
+.ob .fab{display:none}
 </style></head><body>
 <div id="app"></div>
 <button class="fab" data-a="add" aria-label="Adicionar">+</button>
 <nav class="nv"><div id="nv"></div></nav>
 <div id="sheet"></div>
+<input type="file" id="icsf" accept=".ics,text/calendar" hidden>
 <script>
 const $=s=>document.querySelector(s);
-const AREAS={story:['Storymaker','#e76f51'],hoss:['HOSSTMA & MASTER','#8e6bbf'],claro:['Claro','#d62828'],cultos:['Cultos','#2a9d8f'],uni:['Universidade','#3a86ff'],pessoal:['Pessoal','#8d99ae']};
+const DEF={story:['Storymaker','#e76f51'],hoss:['HOSSTMA & MASTER','#8e6bbf'],claro:['Claro','#d62828'],cultos:['Cultos','#2a9d8f'],uni:['Universidade','#3a86ff'],pessoal:['Pessoal','#8d99ae']};
 const CATS=['Moradia','Alimentação','Transporte','Cartão','Saúde','Educação','Lazer','Trabalho','Igreja','Salário','Cliente','Outros'];
 const MN=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const PR={a:0,m:1,b:2},PL={a:'Alta',m:'Média',b:'Baixa'},SL={todo:'A fazer',doing:'Fazendo',done:'Concluída'};
@@ -82,15 +84,20 @@ const addD=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return 
 const addM=(s,n)=>{const[y,m,dd]=s.split('-').map(Number);const t=new Date(y,m-1+n,1);t.setDate(Math.min(dd,new Date(y,m+n,0).getDate()));return iso(t)};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const sum=a=>a.reduce((s,x)=>s+x.val,0);
+const defAreas=()=>Object.entries(DEF).map(([id,[n,c]])=>({id,n,c}));
+if(!S.areas&&(S.tasks.length+S.events.length+S.tx.length))S.areas=defAreas();
+let AREAS={},aOpts=[];
+function rebuildAreas(){AREAS={};(S.areas||[]).forEach(a=>AREAS[a.id]=[a.n,a.c]);aOpts=Object.entries(AREAS).map(([k,v])=>[k,esc(v[0])])}
+rebuildAreas();
 const V={tab:'home',fa:'all',fs:'open',av:'month',ad:TODAY(),fm:TODAY().slice(0,7),ff:'all'};
-const ar=a=>AREAS[a]||AREAS.pessoal;
-const tag=a=>`<span class="tg" style="--c:${ar(a)[1]}">${ar(a)[0]}</span>`;
+const ar=a=>AREAS[a]||['Sem espaço','#8d99ae'];
+const tag=a=>`<span class="tg" style="--c:${ar(a)[1]}">${esc(ar(a)[0])}</span>`;
 const chip=(a,id,l,on)=>`<button class="chip ${on?'on':''}" data-a="${a}" data-id="${id}">${l}</button>`;
 const open=()=>S.tasks.filter(t=>t.status!=='done');
 
 function items(d){
   const r=[];
-  S.events.filter(e=>e.date===d).forEach(e=>r.push({k:'ev',id:e.id,t:e.title,time:e.time,a:e.area}));
+  S.events.filter(e=>e.date===d).forEach(e=>r.push({k:'ev',id:e.id,t:(e.esc?'🙌 ':'')+e.title,time:e.time,a:e.area}));
   open().filter(t=>t.due===d).forEach(t=>r.push({k:'task',id:t.id,t:t.title,time:t.time,a:t.area}));
   S.tx.filter(x=>x.date===d&&!x.paid).forEach(x=>r.push({k:'tx',id:x.id,t:`${x.type==='in'?'Receber':'Pagar'}: ${x.desc} · ${brl(x.val)}`,time:'',a:null}));
   return r.sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
@@ -122,7 +129,7 @@ function home(){
 function tasks(){
   let L=S.tasks.filter(t=>(V.fa==='all'||t.area===V.fa)&&(V.fs==='all'||(V.fs==='open'?t.status!=='done':t.status===V.fs)));
   L.sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')||PR[a.pri]-PR[b.pri]);
-  return `<h1>Tarefas</h1><div class="chips">${chip('fa','all','Todas',V.fa==='all')+Object.keys(AREAS).map(k=>chip('fa',k,AREAS[k][0],V.fa===k)).join('')}</div>
+  return `<h1>Tarefas</h1><div class="chips">${chip('fa','all','Todas',V.fa==='all')+Object.keys(AREAS).map(k=>chip('fa',k,esc(AREAS[k][0]),V.fa===k)).join('')}</div>
   <div class="chips">${[['open','Abertas'],['doing','Fazendo'],['done','Concluídas'],['all','Todas']].map(([k,l])=>chip('fs',k,l,V.fs===k)).join('')}</div>
   ${L.map(taskRow).join('')||'<div class="emp">Nenhuma tarefa aqui. Toque em + para criar.</div>'}`;
 }
@@ -170,7 +177,7 @@ function fin(){
 function areas(){
   return `<h1>Espaços</h1><p class="sub">Cada área da sua vida em um lugar.</p><div class="grid">${Object.entries(AREAS).map(([k,[n,c]])=>{
     const a=open().filter(t=>t.area===k),nx=a.filter(t=>t.due).sort((x,y)=>x.due.localeCompare(y.due))[0];
-    return `<div class="card" style="cursor:pointer;border-top:4px solid ${c}" data-a="area" data-id="${k}"><b>${n}</b><div class="big">${a.length}</div><small>${nx?'Próx.: '+df(nx.due)+' · '+esc(nx.title).slice(0,22):'abertas'}</small></div>`}).join('')}</div>`+backupCard();
+    return `<div class="card" style="cursor:pointer;border-top:4px solid ${c}" data-a="area" data-id="${k}"><b>${esc(n)}<span data-a="aed" data-id="${k}" style="float:right;font-weight:400;color:var(--mu);padding:0 4px">✎</span></b><div class="big">${a.length}</div><small>${nx?'Próx.: '+df(nx.due)+' · '+esc(nx.title).slice(0,22):'abertas'}</small></div>`}).join('')}<div class="card" style="cursor:pointer;border:1px dashed var(--mu);display:grid;place-items:center;min-height:110px" data-a="ned"><b>＋ Novo espaço</b></div></div>`+serCard()+backupCard();
 }
 
 /* ---------- Backup / transferência ---------- */
@@ -206,15 +213,137 @@ function readBk(f){
 }
 function applyBk(mode){
   if(!PEND)return;
-  if(mode==='rpl')S={tasks:PEND.tasks,events:PEND.events,tx:PEND.tx,lb:PEND.lb};
+  if(mode==='rpl')S={tasks:PEND.tasks,events:PEND.events,tx:PEND.tx,lb:PEND.lb,areas:PEND.areas||defAreas()};
   else for(const k of ['tasks','events','tx']){const m=new Map(S[k].map(x=>[x.id,x]));PEND[k].forEach(x=>m.set(x.id,x));S[k]=[...m.values()]}
-  PEND=null;save();closeSheet();render();
+  if(mode!=='rpl'){if(PEND.areas){const m=new Map((S.areas||[]).map(x=>[x.id,x]));PEND.areas.forEach(x=>m.set(x.id,x));S.areas=[...m.values()]}else if(!S.areas)S.areas=defAreas()}
+  rebuildAreas();PEND=null;save();closeSheet();render();
 }
 document.addEventListener('change',e=>{if(e.target.id==='bkf'&&e.target.files[0]){readBk(e.target.files[0]);e.target.value=''}});
+
+/* ---------- Modelos, espaços, escala e .ics ---------- */
+const TPL={
+ estudante:['🎓 Estudante','Disciplinas, provas e trabalhos',[['Faculdade','#3a86ff'],['Estágio','#2a9d8f'],['Pessoal','#8d99ae']]],
+ freela:['🎬 Freelancer ou criativo','Clientes, projetos e entregas',[['Clientes','#e76f51'],['Projetos próprios','#8e6bbf'],['Marketing','#e9a23b'],['Pessoal','#8d99ae']]],
+ prof:['💼 Profissional','Trabalho, carreira e vida pessoal',[['Trabalho','#3a86ff'],['Carreira','#8e6bbf'],['Pessoal','#8d99ae']]],
+ igreja:['⛪ Igreja ou voluntariado','Escalas, cultos e eventos',[['Cultos','#2a9d8f'],['Escalas','#e9a23b'],['Eventos','#8e6bbf'],['Pessoal','#8d99ae']]],
+ branco:['✨ Em branco','Eu crio meus espaços depois',[['Pessoal','#8d99ae']]]
+};
+function onboard(){
+  return `<small style="letter-spacing:3px;font-weight:700">EIXO</small><h1>Vamos começar</h1><p class="sub">Escolha um ponto de partida. Você muda tudo depois.</p>`
+  +Object.entries(TPL).map(([k,[t,d]])=>`<div class="row" data-a="tpl" data-id="${k}"><div><b>${t}</b><small>${d}</small></div></div>`).join('')
+  +`<h2>Ou</h2><div class="row" data-a="imp"><div><b>📂 Já tenho um backup</b><small>Restaurar de outro aparelho</small></div></div><input type="file" id="bkf" accept=".json,application/json" hidden>`;
+}
+function areaSheet(id){
+  const old=S.areas.find(x=>x.id===id),a=old||{id:uid(),n:'',c:'#5b4bdb'};
+  sheet(old?'Espaço':'Novo espaço',fld('Nome','n',a.n)+`<label class="f">Cor<input name="c" type="color" value="${a.c}" style="height:48px;padding:4px"></label>${old?'<small>Ao excluir, as tarefas ficam como “Sem espaço”.</small>':''}`,
+    v=>{if(!v.n.trim())return false;a.n=v.n.trim();a.c=v.c;if(!old)S.areas.push(a);rebuildAreas()},
+    old&&S.areas.length>1&&(()=>{S.areas=S.areas.filter(x=>x.id!==id);if(V.fa===id)V.fa='all';rebuildAreas()}));
+}
+function escSheet(){
+  const ds=[];
+  sheet('Lançar escala',fld('Título (ex.: Louvor, Recepção)','title','')+`<div class="two">${sel('Espaço','area',Object.keys(AREAS)[0],aOpts)}${fld('Horário','time','','time')}</div><label class="f">Dias escalados</label><div id="cl"></div><div class="ad"><input id="cin" type="date"><button id="cadd" type="button">+</button></div>`,
+    v=>{if(!v.title.trim()||!ds.length)return false;ds.forEach(d=>S.events.push({id:uid(),title:v.title.trim(),date:d,time:v.time,area:v.area,notes:'',esc:true}))},null,()=>{
+      const draw=()=>{ds.sort();$('#cl').innerHTML=ds.map((d,i)=>`<div class="ck"><span>${new Date(d+'T12:00').toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'})}</span><i data-r="${i}">✕</i></div>`).join('')};
+      $('#cadd').onclick=()=>{const v=$('#cin').value;if(v&&!ds.includes(v)){ds.push(v);$('#cin').value='';draw()}};
+      $('#cl').onclick=e=>{if(e.target.dataset.r!=null){ds.splice(+e.target.dataset.r,1);draw()}};draw();
+    });
+}
+const p2=n=>String(n).padStart(2,'0');
+function parseICS(txt){
+  const L=txt.replace(/\r?\n[ \t]/g,'').split(/\r?\n/),out=[];let e=null;
+  for(const l of L){
+    if(l==='BEGIN:VEVENT')e={};
+    else if(l==='END:VEVENT'){if(e&&e.date)out.push(e);e=null}
+    else if(e){
+      const i=l.indexOf(':');if(i<0)continue;const k=l.slice(0,i).split(';')[0],v=l.slice(i+1);
+      if(k==='SUMMARY')e.title=v.replace(/\\,/g,',').replace(/\\;/g,';').replace(/\\n/gi,' ');
+      else if(k==='UID')e.uid=v;
+      else if(k==='LOCATION')e.notes=v.replace(/\\,/g,',');
+      else if(k==='DTSTART'){
+        const m=v.match(/^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d))?(Z)?/);
+        if(m){
+          if(m[6]){const d=new Date(Date.UTC(+m[1],m[2]-1,+m[3],+m[4]||0,+m[5]||0));e.date=iso(d);e.time=p2(d.getHours())+':'+p2(d.getMinutes())}
+          else{e.date=`${m[1]}-${m[2]}-${m[3]}`;e.time=m[4]?`${m[4]}:${m[5]}`:''}
+        }
+      }
+    }
+  }
+  return out;
+}
+function readICS(f){
+  const r=new FileReader();
+  r.onload=()=>{
+    const ev=parseICS(String(r.result));
+    if(!ev.length){sheet('Importar calendário','<p class="sub">Nenhum evento encontrado neste arquivo.</p>',()=>{});return}
+    sheet(`Importar ${ev.length} evento${ev.length>1?'s':''}`,`<p class="sub">Eventos repetidos entram só na primeira data. Eventos já importados não duplicam.</p>${sel('Colocar no espaço','area',Object.keys(AREAS)[0],aOpts)}<label class="f" style="display:flex;gap:8px;align-items:center"><input name="esc" type="checkbox" style="width:20px;margin:0" checked> Marcar como escala</label>`,
+      v=>{const have=new Set(S.events.filter(x=>x.uid).map(x=>x.uid+x.date));
+        ev.forEach(e=>{if(e.uid&&have.has(e.uid+e.date))return;S.events.push({id:uid(),title:e.title||'Sem título',date:e.date,time:e.time||'',area:v.area,notes:e.notes||'',esc:v.esc,uid:e.uid||''})})});
+  };
+  r.readAsText(f);
+}
+document.addEventListener('change',e=>{if(e.target.id==='icsf'&&e.target.files[0]){readICS(e.target.files[0]);e.target.value=''}});
+
+/* ---------- Escala do Ser (lida direto do servidor do Ser) ---------- */
+const SER_URL='https://script.google.com/macros/s/AKfycbwBazfG91W8pIJ46UhbcTURmza9rQEKrR2OdH7hJxVsmzoZN1LfnaiZS2AwyIDUVD3v/exec';
+const SER_CARGOS=['Projeção','Fotografia','Vídeo','Story','Técnico de Som','Técnico de Iluminação'];
+let SERINFO={ok:null,n:0,src:'',msg:''};
+async function serEscala(){
+  const T=TODAY();let tok=null,why='';
+  try{tok=localStorage.getItem('ser_token')}catch(e){}
+  if(tok){
+    try{
+      const r=await fetch(SER_URL,{method:'POST',body:JSON.stringify({a:'state',t:tok})});
+      const d=await r.json();
+      if(d.ok){
+        const s=d.data;
+        if(s.token){try{localStorage.setItem('ser_token',s.token)}catch(e){}}
+        const out=(s.events||[]).filter(e=>e.published&&e.date>=T).map(e=>({date:e.date,title:e.title||'',cargos:Object.entries(e.scale||{}).filter(([c,id])=>id===s.me.id).map(x=>x[0])})).filter(x=>x.cargos.length);
+        SERINFO={ok:true,n:out.length,src:'servidor',msg:''};return out;
+      }
+      why=d.status===401?'Seu login no Ser venceu. Abra o Ser e entre de novo.':'O Ser respondeu com erro.';
+    }catch(e){why='Sem conexão com o Ser.'}
+  }
+  try{
+    const c=JSON.parse(localStorage.getItem('ser_cache')||'null');
+    if(c&&c.me&&c.S&&!/venceu/.test(why)){
+      const out=[];
+      Object.keys(c.S.scale||{}).sort().forEach(k=>{
+        if(k<T||!(c.S.pub||{})[k])return;
+        const cargos=SER_CARGOS.filter((_,i)=>(c.S.scale[k]||{})[i]===c.me.id);
+        if(cargos.length)out.push({date:k,cargos,title:((c.S.extra||[]).find(x=>x.date===k)||{}).title||''});
+      });
+      SERINFO={ok:true,n:out.length,src:'últimos dados salvos',msg:why};return out;
+    }
+  }catch(e){}
+  SERINFO={ok:false,n:0,src:'',msg:why||'Ser não encontrado neste aparelho. Ele precisa estar no mesmo site do Eixo e com login feito.'};
+  return null;
+}
+async function syncSer(){
+  const r=await serEscala();if(r===null)return null;
+  const T=TODAY(),keep=new Set(r.map(x=>'ser-'+x.date));let ch=false;
+  const n0=S.events.length;
+  S.events=S.events.filter(e=>!(e.uid&&e.uid.startsWith('ser-')&&e.date>=T&&!keep.has(e.uid)));
+  if(S.events.length!==n0)ch=true;
+  const ks=Object.keys(AREAS),area=ks.find(k=>/culto|escala|igreja/i.test(AREAS[k][0]))||ks[0];
+  r.forEach(x=>{
+    const u='ser-'+x.date,t='Escala: '+x.cargos.join(', ')+(x.title?' · '+x.title:''),ex=S.events.find(e=>e.uid===u);
+    if(ex){if(ex.title!==t){ex.title=t;ch=true}}
+    else{S.events.push({id:uid(),title:t,date:x.date,time:'',area,notes:'Vem do app Ser',esc:true,uid:u});ch=true}
+  });
+  if(ch)save();return ch;
+}
+function serCard(){
+  const i=SERINFO;
+  const t=i.ok===null?'Ainda não sincronizou':i.ok?`${i.n} dia(s) de escala vindos do Ser`:'Não foi possível ler o Ser';
+  const p=i.ok===null?'Toque em sincronizar. Vale para quem já entrou no Ser neste aparelho.':i.ok?`Fonte: ${i.src}. Atualiza sozinho toda vez que você abre o Eixo.${i.msg?' '+i.msg:''}`:i.msg;
+  return `<h2>Escala do Ser</h2><div class="card"><b>${t}</b><p class="sub" style="margin:4px 0 10px">${esc(p)}</p><button class="btn" data-a="ser" style="width:100%">Sincronizar agora</button></div>`;
+}
 
 const VIEWS={home,tasks,agenda,fin,areas};
 const TABS=[['home','🏠','Início'],['tasks','✅','Tarefas'],['agenda','📅','Agenda'],['fin','💰','Finanças'],['areas','🗂️','Espaços']];
 function render(){
+  document.body.classList.toggle('ob',!S.areas);
+  if(!S.areas){$('#app').innerHTML=onboard();$('#nv').innerHTML='';return}
   $('#app').innerHTML=VIEWS[V.tab]();
   $('#nv').innerHTML=TABS.map(([k,i,l])=>`<button class="${V.tab===k?'on':''}" data-a="tab" data-id="${k}"><span>${i}</span>${l}</button>`).join('');
 }
@@ -223,7 +352,7 @@ function render(){
 const fld=(l,n,v='',t='text')=>`<label class="f">${l}<input name="${n}" type="${t}" value="${esc(v)}" ${t==='number'?'step="0.01" inputmode="decimal"':''}></label>`;
 const sel=(l,n,v,o)=>`<label class="f">${l}<select name="${n}">${o.map(([k,t])=>`<option value="${k}" ${k===v?'selected':''}>${t}</option>`).join('')}</select></label>`;
 const ta=(l,n,v='')=>`<label class="f">${l}<textarea name="${n}">${esc(v)}</textarea></label>`;
-const aOpts=Object.entries(AREAS).map(([k,v])=>[k,v[0]]);
+
 function closeSheet(){const s=$('#sheet');s.classList.remove('on');s.innerHTML=''}
 function sheet(title,body,onSave,onDel,onMount){
   const el=$('#sheet');
@@ -235,7 +364,7 @@ function sheet(title,body,onSave,onDel,onMount){
 }
 function taskSheet(id){
   const old=S.tasks.find(x=>x.id===id);
-  const t=JSON.parse(JSON.stringify(old||{id:uid(),title:'',area:V.fa!=='all'?V.fa:'pessoal',status:'todo',pri:'m',due:'',time:'',desc:'',notes:'',refs:'',cl:[]}));
+  const t=JSON.parse(JSON.stringify(old||{id:uid(),title:'',area:V.fa!=='all'?V.fa:Object.keys(AREAS)[0],status:'todo',pri:'m',due:'',time:'',desc:'',notes:'',refs:'',cl:[]}));
   const body=fld('Título','title',t.title)+`<div class="two">${sel('Espaço','area',t.area,aOpts)}${sel('Status','status',t.status,Object.entries(SL))}</div><div class="two">${fld('Prazo','due',t.due,'date')}${fld('Horário','time',t.time,'time')}</div>${sel('Prioridade','pri',t.pri,Object.entries(PL))}${ta('Descrição','desc',t.desc)}
   <h2>Planejamento</h2>${ta('Roteiro e anotações','notes',t.notes)}<label class="f">Checklist</label><div id="cl"></div><div class="ad"><input id="cin" placeholder="Novo item…"><button id="cadd" type="button">+</button></div>${ta('Referências e links','refs',t.refs)}`;
   sheet(old?'Tarefa':'Nova tarefa',body,v=>{if(!v.title.trim())return false;Object.assign(t,v);if(old)Object.assign(old,t);else S.tasks.push(t)},old&&(()=>S.tasks=S.tasks.filter(x=>x.id!==id)),el=>{
@@ -246,7 +375,7 @@ function taskSheet(id){
   });
 }
 function evSheet(id){
-  const old=S.events.find(x=>x.id===id),e=old||{id:uid(),title:'',date:V.ad,time:'',area:'pessoal',notes:''};
+  const old=S.events.find(x=>x.id===id),e=old||{id:uid(),title:'',date:V.ad,time:'',area:Object.keys(AREAS)[0],notes:''};
   sheet(old?'Compromisso':'Novo compromisso',fld('Título','title',e.title)+`<div class="two">${fld('Data','date',e.date,'date')}${fld('Horário','time',e.time,'time')}</div>${sel('Espaço','area',e.area,aOpts)}${ta('Notas','notes',e.notes)}`,
     v=>{if(!v.title.trim()||!v.date)return false;Object.assign(e,v);if(!old)S.events.push(e)},old&&(()=>S.events=S.events.filter(x=>x.id!==id)));
 }
@@ -261,7 +390,7 @@ function txSheet(id){
 }
 function menu(){
   const el=$('#sheet');
-  el.innerHTML=`<div class="bk" data-a="close"></div><div class="sh"><div class="shh"><b>Adicionar</b><button class="x" data-a="close">✕</button></div><div class="shb" style="padding-bottom:20px"><div class="row" data-a="nt"><b>✅ Tarefa ou projeto</b></div><div class="row" data-a="ne"><b>📅 Compromisso</b></div><div class="row" data-a="nx"><b>💰 Lançamento financeiro</b></div></div></div>`;
+  el.innerHTML=`<div class="bk" data-a="close"></div><div class="sh"><div class="shh"><b>Adicionar</b><button class="x" data-a="close">✕</button></div><div class="shb" style="padding-bottom:20px"><div class="row" data-a="nt"><b>✅ Tarefa ou projeto</b></div><div class="row" data-a="ne"><b>📅 Compromisso</b></div><div class="row" data-a="nx"><b>💰 Lançamento financeiro</b></div><div class="row" data-a="esc"><b>🙌 Escala (vários dias)</b></div><div class="row" data-a="ics"><b>📥 Importar calendário (.ics)</b></div></div></div>`;
   el.classList.add('on');
 }
 
@@ -274,15 +403,19 @@ const act={
   tog:i=>{const t=S.tasks.find(x=>x.id===i);t.status=t.status==='done'?'todo':'done';save()},
   txp:i=>{const t=S.tx.find(x=>x.id===i);t.paid=!t.paid;save()},
   task:i=>taskSheet(i),ev:i=>evSheet(i),tx:i=>txSheet(i),
-  add:()=>menu(),exp:()=>exportBk(),imp:()=>$('#bkf').click(),mrg:()=>applyBk('mrg'),rpl:()=>applyBk('rpl'),nt:()=>taskSheet(),ne:()=>evSheet(),nx:()=>txSheet(),close:()=>closeSheet()
+  add:()=>menu(),exp:()=>exportBk(),imp:()=>$('#bkf').click(),mrg:()=>applyBk('mrg'),rpl:()=>applyBk('rpl'),nt:()=>taskSheet(),ne:()=>evSheet(),nx:()=>txSheet(),close:()=>closeSheet(),esc:()=>escSheet(),ics:()=>$('#icsf').click(),ned:()=>areaSheet(),aed:i=>areaSheet(i),
+  ser:async()=>{await syncSer();render()},
+  tpl:i=>{S.areas=TPL[i][2].map(([n,c])=>({id:uid(),n,c}));rebuildAreas();V.fa='all';save()}
 };
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-a]');if(!el)return;
   e.stopPropagation();const a=el.dataset.a;
   if(!act[a])return;
-  if(['tab','fa','fs','ff','av','pick','nav','fmn','area','tog','txp'].includes(a)){act[a](el.dataset.id);render()}
+  if(['tab','fa','fs','ff','av','pick','nav','fmn','area','tog','txp','tpl'].includes(a)){act[a](el.dataset.id);render()}
   else act[a](el.dataset.id);
 });
 render();
+if(S.areas)syncSer().then(c=>{if(c)render()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.areas)syncSer().then(c=>{if(c)render()})});
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script></body></html>
