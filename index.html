@@ -59,6 +59,9 @@ textarea{min-height:90px;resize:vertical}.two{display:grid;grid-template-columns
 .ck{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--bd)}.ck input{width:20px;margin:0}.ck span{flex:1}.ck i{color:var(--mu);font-style:normal;cursor:pointer;padding:4px}
 .ad{display:flex;gap:8px}.ad button{width:46px;border:0;border-radius:12px;background:var(--ac);color:#fff;font-size:22px;margin-top:4px}
 .emp{text-align:center;color:var(--mu);padding:18px}
+.err{margin:0;padding:0 16px;color:var(--no);font-size:13.5px;font-weight:600;min-height:0}.err:empty{display:none}.err:not(:empty){padding-top:8px}
+[aria-invalid=true]{border-color:var(--no)!important}
+@supports(height:100dvh){.sh{max-height:92dvh}}
 .ob .fab{display:none}
 </style></head><body>
 <div id="app"></div>
@@ -66,6 +69,7 @@ textarea{min-height:90px;resize:vertical}.two{display:grid;grid-template-columns
 <nav class="nv"><div id="nv"></div></nav>
 <div id="sheet"></div>
 <input type="file" id="icsf" accept=".ics,text/calendar" hidden>
+<script src="eixo-config.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const DEF={story:['Storymaker','#e76f51'],hoss:['HOSSTMA & MASTER','#8e6bbf'],claro:['Claro','#d62828'],cultos:['Cultos','#2a9d8f'],uni:['Universidade','#3a86ff'],pessoal:['Pessoal','#8d99ae']};
@@ -74,7 +78,9 @@ const MN=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto'
 const PR={a:0,m:1,b:2},PL={a:'Alta',m:'Média',b:'Baixa'},SL={todo:'A fazer',doing:'Fazendo',done:'Concluída'};
 let S={tasks:[],events:[],tx:[]};
 try{const r=JSON.parse(localStorage.getItem('hub1'));if(r)S=r}catch(e){}
-const save=()=>{try{localStorage.setItem('hub1',JSON.stringify(S))}catch(e){}};
+const rawSave=()=>{try{localStorage.setItem('hub1',JSON.stringify(S))}catch(e){}};
+let EV=0,_st,SLBL='Salvar';
+const save=()=>{rawSave();EV++;if(cloudOn()&&AU){SY.dirty=true;saveSY();clearTimeout(_st);_st=setTimeout(()=>cloudSync().then(c=>{if(c)render()}),1500)}};
 const uid=()=>Math.random().toString(36).slice(2,9);
 const iso=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10)};
 const TODAY=()=>iso(new Date());
@@ -83,7 +89,15 @@ const df=s=>s?s.split('-').reverse().slice(0,2).join('/'):'';
 const addD=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return iso(d)};
 const addM=(s,n)=>{const[y,m,dd]=s.split('-').map(Number);const t=new Date(y,m-1+n,1);t.setDate(Math.min(dd,new Date(y,m+n,0).getDate()));return iso(t)};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const sum=a=>a.reduce((s,x)=>s+x.val,0);
+const sum=a=>a.reduce((s,x)=>s+(+x.val||0),0);
+/* Aceita 10,50 · 10.50 · 1.234,56 · R$ 25 (o teclado do iPhone em português usa vírgula) */
+const num=v=>{if(typeof v==='number')return v;let s=String(v??'').replace(/[^\d,.-]/g,'');if(!s)return NaN;const c=s.lastIndexOf(','),d=s.lastIndexOf('.');
+  if(c>-1&&d>-1)s=c>d?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');
+  else if(c>-1)s=s.replace(/\./g,'').replace(',','.');
+  else if(d>-1&&((s.match(/\./g)||[]).length>1||/^\d{1,3}\.\d{3}$/.test(s)))s=s.replace(/\./g,'');
+  const n=parseFloat(s);return isNaN(n)?NaN:Math.round(n*100)/100};
+const fmtN=v=>v===''||v==null||isNaN(+v)?'':Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+(S.tx||[]).forEach(x=>{if(typeof x.val!=='number')x.val=num(x.val)||0});
 const defAreas=()=>Object.entries(DEF).map(([id,[n,c]])=>({id,n,c}));
 if(!S.areas&&(S.tasks.length+S.events.length+S.tx.length))S.areas=defAreas();
 let AREAS={},aOpts=[];
@@ -177,7 +191,7 @@ function fin(){
 function areas(){
   return `<h1>Espaços</h1><p class="sub">Cada área da sua vida em um lugar.</p><div class="grid">${Object.entries(AREAS).map(([k,[n,c]])=>{
     const a=open().filter(t=>t.area===k),nx=a.filter(t=>t.due).sort((x,y)=>x.due.localeCompare(y.due))[0];
-    return `<div class="card" style="cursor:pointer;border-top:4px solid ${c}" data-a="area" data-id="${k}"><b>${esc(n)}<span data-a="aed" data-id="${k}" style="float:right;font-weight:400;color:var(--mu);padding:0 4px">✎</span></b><div class="big">${a.length}</div><small>${nx?'Próx.: '+df(nx.due)+' · '+esc(nx.title).slice(0,22):'abertas'}</small></div>`}).join('')}<div class="card" style="cursor:pointer;border:1px dashed var(--mu);display:grid;place-items:center;min-height:110px" data-a="ned"><b>＋ Novo espaço</b></div></div>`+serCard()+backupCard();
+    return `<div class="card" style="cursor:pointer;border-top:4px solid ${c}" data-a="area" data-id="${k}"><b>${esc(n)}<span data-a="aed" data-id="${k}" style="float:right;font-weight:400;color:var(--mu);padding:0 4px">✎</span></b><div class="big">${a.length}</div><small>${nx?'Próx.: '+df(nx.due)+' · '+esc(nx.title).slice(0,22):'abertas'}</small></div>`}).join('')}<div class="card" style="cursor:pointer;border:1px dashed var(--mu);display:grid;place-items:center;min-height:110px" data-a="ned"><b>＋ Novo espaço</b></div></div>`+accCard()+serCard()+backupCard();
 }
 
 /* ---------- Backup / transferência ---------- */
@@ -231,18 +245,18 @@ const TPL={
 function onboard(){
   return `<small style="letter-spacing:3px;font-weight:700">EIXO</small><h1>Vamos começar</h1><p class="sub">Escolha um ponto de partida. Você muda tudo depois.</p>`
   +Object.entries(TPL).map(([k,[t,d]])=>`<div class="row" data-a="tpl" data-id="${k}"><div><b>${t}</b><small>${d}</small></div></div>`).join('')
-  +`<h2>Ou</h2><div class="row" data-a="imp"><div><b>📂 Já tenho um backup</b><small>Restaurar de outro aparelho</small></div></div><input type="file" id="bkf" accept=".json,application/json" hidden>`;
+  +`<h2>Ou</h2><div class="row" data-a="login"><div><b>☁️ Já tenho conta</b><small>Entrar e trazer meus dados</small></div></div><div class="row" data-a="imp"><div><b>📂 Já tenho um backup</b><small>Restaurar de outro aparelho</small></div></div><input type="file" id="bkf" accept=".json,application/json" hidden>`;
 }
 function areaSheet(id){
   const old=S.areas.find(x=>x.id===id),a=old||{id:uid(),n:'',c:'#5b4bdb'};
   sheet(old?'Espaço':'Novo espaço',fld('Nome','n',a.n)+`<label class="f">Cor<input name="c" type="color" value="${a.c}" style="height:48px;padding:4px"></label>${old?'<small>Ao excluir, as tarefas ficam como “Sem espaço”.</small>':''}`,
-    v=>{if(!v.n.trim())return false;a.n=v.n.trim();a.c=v.c;if(!old)S.areas.push(a);rebuildAreas()},
+    v=>{if(!v.n.trim())return['Dê um nome ao espaço.','n'];a.n=v.n.trim();a.c=v.c;if(!old)S.areas.push(a);rebuildAreas()},
     old&&S.areas.length>1&&(()=>{S.areas=S.areas.filter(x=>x.id!==id);if(V.fa===id)V.fa='all';rebuildAreas()}));
 }
 function escSheet(){
   const ds=[];
   sheet('Lançar escala',fld('Título (ex.: Louvor, Recepção)','title','')+`<div class="two">${sel('Espaço','area',Object.keys(AREAS)[0],aOpts)}${fld('Horário','time','','time')}</div><label class="f">Dias escalados</label><div id="cl"></div><div class="ad"><input id="cin" type="date"><button id="cadd" type="button">+</button></div>`,
-    v=>{if(!v.title.trim()||!ds.length)return false;ds.forEach(d=>S.events.push({id:uid(),title:v.title.trim(),date:d,time:v.time,area:v.area,notes:'',esc:true}))},null,()=>{
+    v=>{const pend=($('#cin')||{}).value;if(pend&&!ds.includes(pend))ds.push(pend);if(!v.title.trim())return['Dê um título à escala.','title'];if(!ds.length)return'Escolha pelo menos um dia e toque em +.';ds.forEach(d=>S.events.push({id:uid(),title:v.title.trim(),date:d,time:v.time,area:v.area,notes:'',esc:true}))},null,()=>{
       const draw=()=>{ds.sort();$('#cl').innerHTML=ds.map((d,i)=>`<div class="ck"><span>${new Date(d+'T12:00').toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'})}</span><i data-r="${i}">✕</i></div>`).join('')};
       $('#cadd').onclick=()=>{const v=$('#cin').value;if(v&&!ds.includes(v)){ds.push(v);$('#cin').value='';draw()}};
       $('#cl').onclick=e=>{if(e.target.dataset.r!=null){ds.splice(+e.target.dataset.r,1);draw()}};draw();
@@ -339,6 +353,130 @@ function serCard(){
   return `<h2>Escala do Ser</h2><div class="card"><b>${t}</b><p class="sub" style="margin:4px 0 10px">${esc(p)}</p><button class="btn" data-a="ser" style="width:100%">Sincronizar agora</button></div>`;
 }
 
+/* ---------- Conta na nuvem (Supabase, via REST) ---------- */
+const CLOUD=window.EIXO_CLOUD||{url:'',key:''};
+const cloudOn=()=>/^https:\/\//.test(CLOUD.url||'')&&!!CLOUD.key;
+let AU=null,SY={},ST={msg:''},SYNCING=false,PENDR=null;
+try{AU=JSON.parse(localStorage.getItem('eixo_auth')||'null')}catch(e){}
+try{SY=JSON.parse(localStorage.getItem('eixo_sync')||'{}')}catch(e){}
+const saveSY=()=>{try{localStorage.setItem('eixo_sync',JSON.stringify(SY))}catch(e){}};
+const setAU=a=>{AU=a;try{a?localStorage.setItem('eixo_auth',JSON.stringify(a)):localStorage.removeItem('eixo_auth')}catch(e){}};
+async function authReq(path,body,method='POST',tok){
+  const r=await fetch(CLOUD.url+'/auth/v1/'+path,{method,headers:{apikey:CLOUD.key,'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{})},body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw Object.assign(new Error(j.msg||j.error_description||j.message||'erro '+r.status),{status:r.status});
+  return j;
+}
+const mkSession=j=>({access_token:j.access_token,refresh_token:j.refresh_token,expires_at:Math.floor(Date.now()/1000)+(j.expires_in||3600),user:j.user});
+async function getToken(){
+  if(!AU)return null;
+  if(AU.expires_at-60>Date.now()/1000)return AU.access_token;
+  try{const j=await authReq('token?grant_type=refresh_token',{refresh_token:AU.refresh_token});setAU(mkSession(j));return AU.access_token}
+  catch(e){if(e.status===400||e.status===401){setAU(null);render()}throw e}
+}
+async function rest(method,qs,body,prefer){
+  const t=await getToken();if(!t)throw new Error('sem login');
+  const r=await fetch(CLOUD.url+'/rest/v1/eixo_data'+qs,{method,headers:{apikey:CLOUD.key,'Content-Type':'application/json',Authorization:'Bearer '+t,...(prefer?{Prefer:prefer}:{})},body:body?JSON.stringify(body):undefined});
+  if(!r.ok)throw new Error('rest '+r.status);
+  return r.status===204?null:r.json();
+}
+const hasData=x=>!!(x.areas||(x.tasks||[]).length||(x.events||[]).length||(x.tx||[]).length);
+const cleanS=()=>({tasks:S.tasks,events:S.events,tx:S.tx,areas:S.areas,lb:S.lb});
+function mergeInto(c){
+  for(const k of ['tasks','events','tx']){const m=new Map((c[k]||[]).map(x=>[x.id,x]));S[k].forEach(x=>m.set(x.id,x));S[k]=[...m.values()]}
+  const m=new Map((c.areas||[]).map(x=>[x.id,x]));(S.areas||[]).forEach(x=>m.set(x.id,x));
+  if(m.size)S.areas=[...m.values()];
+  rebuildAreas();rawSave();
+}
+function adopt(c){S={tasks:c.tasks||[],events:c.events||[],tx:c.tx||[],areas:c.areas,lb:c.lb};rebuildAreas();rawSave()}
+async function cloudPush(){
+  const ev=EV,r=await rest('POST','?on_conflict=user_id',[{user_id:AU.user.id,data:JSON.parse(JSON.stringify(cleanS())),updated_at:new Date().toISOString()}],'resolution=merge-duplicates,return=representation');
+  SY={uid:AU.user.id,ver:r[0].updated_at,dirty:EV!==ev};saveSY();
+}
+const hhmm=()=>{const d=new Date();return p2(d.getHours())+':'+p2(d.getMinutes())};
+async function cloudSync(){
+  if(!cloudOn()||!AU||!AU.user||SYNCING)return false;
+  SYNCING=true;let ch=false;
+  try{
+    const id=AU.user.id,rows=await rest('GET','?select=data,updated_at&user_id=eq.'+id),row=rows[0],same=SY.uid===id;
+    if(row){
+      if(!same){
+        if(hasData(S)){PENDR=row;pickSheet();SYNCING=false;return false}
+        adopt(row.data);SY={uid:id,ver:row.updated_at,dirty:false};saveSY();ch=true;
+      }else if(row.updated_at!==SY.ver){
+        if(!SY.dirty){adopt(row.data);SY.ver=row.updated_at;saveSY();ch=true}
+        else{mergeInto(row.data);await cloudPush();ch=true}
+      }else if(SY.dirty)await cloudPush();
+    }else if(hasData(S))await cloudPush();
+    else{SY={uid:id,ver:null,dirty:false};saveSY()}
+    ST.msg='Sincronizado às '+hhmm();
+  }catch(e){ST.msg='Sem conexão. Tento de novo quando voltar.'}
+  SYNCING=false;
+  if(SY.dirty&&AU){clearTimeout(_st);_st=setTimeout(()=>cloudSync().then(c=>{if(c)render()}),4000)}
+  return ch;
+}
+function pickSheet(){
+  const el=$('#sheet'),c=PENDR.data;
+  el.innerHTML=`<div class="bk"></div><div class="sh"><div class="shh"><b>Dados nos dois lados</b></div><div class="shb" style="padding-bottom:20px"><p class="sub">A nuvem tem ${(c.tasks||[]).length} tarefas, ${(c.events||[]).length} compromissos e ${(c.tx||[]).length} lançamentos. Este aparelho também tem dados.</p><div class="row" data-a="cm"><div><b>Juntar os dois</b><small>Recomendado: nada se perde</small></div></div><div class="row" data-a="cc"><div><b>Usar a nuvem</b><small>Apaga o que está só neste aparelho</small></div></div><div class="row" data-a="cl"><div><b>Usar este aparelho</b><small>Substitui o que está na nuvem</small></div></div></div></div>`;
+  el.classList.add('on');
+}
+async function pickDo(k){
+  const row=PENDR;if(!row)return;PENDR=null;closeSheet();
+  try{
+    if(k==='cc'){adopt(row.data);SY={uid:AU.user.id,ver:row.updated_at,dirty:false};saveSY()}
+    else{if(k==='cm')mergeInto(row.data);await cloudPush()}
+    ST.msg='Sincronizado às '+hhmm();
+  }catch(e){ST.msg='Sem conexão. Tento de novo quando voltar.'}
+  render();
+}
+function authSheet(up){
+  SLBL=up?'Criar conta':'Entrar';
+  sheet(up?'Criar conta':'Entrar',fld('E-mail','email','','email')+fld('Senha'+(up?' (mínimo 8 caracteres)':''),'pw','','password')+`<small id="amsg" style="display:block;margin-top:10px"></small>${up?'':'<div class="row" style="margin-top:12px" data-a="forgot"><div><b>Esqueci minha senha</b></div></div>'}`,
+    v=>{doAuth(up,v.email.trim(),v.pw);return false});
+  SLBL='Salvar';
+}
+const aMsg=t=>{const e=$('#amsg');if(e)e.textContent=t};
+async function doAuth(up,email,pw){
+  if(!email||pw.length<(up?8:1))return aMsg(up?'Use um e-mail e uma senha de pelo menos 8 caracteres.':'Informe e-mail e senha.');
+  aMsg('Aguarde…');
+  try{
+    const j=await authReq(up?'signup':'token?grant_type=password',{email,password:pw});
+    if(j.access_token){setAU(mkSession(j));closeSheet();ST.msg='Conectado';await cloudSync();render()}
+    else aMsg('Conta criada. Confirme pelo link enviado ao seu e-mail e depois toque em Entrar.');
+  }catch(e){aMsg(/invalid|credentials/i.test(e.message)?'E-mail ou senha incorretos.':/already|registered/i.test(e.message)?'Esse e-mail já tem conta. Use Entrar.':/fetch|network/i.test(e.message)?'Sem conexão com a internet.':'Não foi possível: '+e.message)}
+}
+async function forgot(){
+  const e=(($('#sheet [name=email]')||{}).value||'').trim();
+  if(!e)return aMsg('Digite seu e-mail acima.');
+  try{await authReq('recover',{email:e});aMsg('Enviei um link para o seu e-mail. Abra-o neste aparelho.')}catch(x){aMsg('Não foi possível enviar agora.')}
+}
+function recSheet(){
+  SLBL='Salvar senha';
+  sheet('Nova senha',fld('Nova senha (mínimo 8 caracteres)','pw','','password')+'<small id="amsg" style="display:block;margin-top:10px"></small>',
+    v=>{if(v.pw.length<8){aMsg('Use pelo menos 8 caracteres.');return false}
+      authReq('user',{password:v.pw},'PUT',AU.access_token).then(()=>{closeSheet();ST.msg='Senha alterada';render()}).catch(()=>aMsg('Não foi possível alterar. Peça um novo link.'));return false});
+  SLBL='Salvar';
+}
+function accCard(){
+  const box=b=>`<h2>Conta</h2><div class="card">${b}</div>`;
+  if(!cloudOn())return box('<b>Conta na nuvem não ativada</b><p class="sub" style="margin:4px 0 0">Falta preencher o arquivo eixo-config.js.</p>');
+  if(!AU)return box(`<b>Entre para salvar na nuvem</b><p class="sub" style="margin:4px 0 10px">Seus dados ficam em todos os seus aparelhos.</p><div class="shf" style="padding:0"><button class="btn pri" data-a="login">Entrar</button><button class="btn" data-a="signup">Criar conta</button></div>`);
+  return box(`<b>${esc((AU.user||{}).email||'Conectado')}</b><p class="sub" style="margin:4px 0 10px">${esc(ST.msg||'Conectado')}</p><div class="shf" style="padding:0"><button class="btn pri" data-a="cs">Sincronizar agora</button><button class="btn" data-a="lo">Sair</button></div>`);
+}
+(async function bootAuth(){
+  if(!cloudOn())return;
+  const h=new URLSearchParams(location.hash.slice(1));
+  if(h.get('access_token')){
+    const t=h.get('type');
+    setAU({access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_at:Math.floor(Date.now()/1000)+(+h.get('expires_in')||3600),user:null});
+    history.replaceState(null,'',location.pathname+location.search);
+    try{AU.user=await authReq('user',null,'GET',AU.access_token);setAU(AU);if(t==='recovery'){render();recSheet();return}}catch(e){setAU(null)}
+  }
+  if(AU&&AU.user)cloudSync().then(c=>{if(c)render()});
+  addEventListener('online',()=>{if(AU)cloudSync().then(c=>{if(c)render()})});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AU)cloudSync().then(c=>{if(c)render()})});
+})();
+
 const VIEWS={home,tasks,agenda,fin,areas};
 const TABS=[['home','🏠','Início'],['tasks','✅','Tarefas'],['agenda','📅','Agenda'],['fin','💰','Finanças'],['areas','🗂️','Espaços']];
 function render(){
@@ -349,16 +487,24 @@ function render(){
 }
 
 /* ---------- Sheets ---------- */
-const fld=(l,n,v='',t='text')=>`<label class="f">${l}<input name="${n}" type="${t}" value="${esc(v)}" ${t==='number'?'step="0.01" inputmode="decimal"':''}></label>`;
+const fld=(l,n,v='',t='text')=>`<label class="f">${l}<input name="${n}" type="${t==='money'?'text':t}" value="${esc(v)}" ${t==='number'?'inputmode="numeric" min="1" step="1"':t==='money'?'inputmode="decimal" autocomplete="off" placeholder="0,00"':''}></label>`;
 const sel=(l,n,v,o)=>`<label class="f">${l}<select name="${n}">${o.map(([k,t])=>`<option value="${k}" ${k===v?'selected':''}>${t}</option>`).join('')}</select></label>`;
 const ta=(l,n,v='')=>`<label class="f">${l}<textarea name="${n}">${esc(v)}</textarea></label>`;
 
+const sErr=t=>{const m=$('#serr');if(m)m.textContent=t};
 function closeSheet(){const s=$('#sheet');s.classList.remove('on');s.innerHTML=''}
 function sheet(title,body,onSave,onDel,onMount){
   const el=$('#sheet');
-  el.innerHTML=`<div class="bk" data-a="close"></div><div class="sh"><div class="shh"><b>${title}</b><button class="x" data-a="close">✕</button></div><div class="shb">${body}</div><div class="shf">${onDel?'<button class="btn dng" id="del">Excluir</button>':''}<button class="btn pri" id="sv">Salvar</button></div></div>`;
+  el.innerHTML=`<div class="bk" data-a="close"></div><div class="sh"><div class="shh"><b>${title}</b><button class="x" data-a="close">✕</button></div><div class="shb">${body}</div><p class="err" id="serr" role="alert" aria-live="assertive"></p><div class="shf">${onDel?'<button class="btn dng" id="del">Excluir</button>':''}<button class="btn pri" id="sv">${SLBL}</button></div></div>`;
   el.classList.add('on');
-  $('#sv').onclick=()=>{const v={};el.querySelectorAll('[name]').forEach(i=>v[i.name]=i.type==='checkbox'?i.checked:i.value);if(onSave(v)===false)return;save();closeSheet();render()};
+  $('#sv').onclick=()=>{
+    const v={};el.querySelectorAll('[name]').forEach(i=>{v[i.name]=i.type==='checkbox'?i.checked:i.value;i.removeAttribute('aria-invalid')});
+    sErr('');let r;
+    try{r=onSave(v)}catch(x){console.error(x);sErr('Algo deu errado ao salvar. Tente de novo.');return}
+    if(r===false)return;
+    if(Array.isArray(r)){sErr(r[0]);const f=el.querySelector(`[name="${r[1]}"]`);if(f){f.setAttribute('aria-invalid','true');f.focus()}return}
+    if(typeof r==='string'){sErr(r);return}
+    save();closeSheet();render()};
   if(onDel)$('#del').onclick=function(){if(this.dataset.c){onDel();save();closeSheet();render()}else{this.dataset.c=1;this.textContent='Confirmar?'}};
   if(onMount)onMount(el);
 }
@@ -375,14 +521,14 @@ function taskSheet(id){
   });
 }
 function evSheet(id){
-  const old=S.events.find(x=>x.id===id),e=old||{id:uid(),title:'',date:V.ad,time:'',area:Object.keys(AREAS)[0],notes:''};
+  const old=S.events.find(x=>x.id===id),e=old||{id:uid(),title:'',date:V.tab==='agenda'?V.ad:TODAY(),time:'',area:Object.keys(AREAS)[0],notes:''};
   sheet(old?'Compromisso':'Novo compromisso',fld('Título','title',e.title)+`<div class="two">${fld('Data','date',e.date,'date')}${fld('Horário','time',e.time,'time')}</div>${sel('Espaço','area',e.area,aOpts)}${ta('Notas','notes',e.notes)}`,
-    v=>{if(!v.title.trim()||!v.date)return false;Object.assign(e,v);if(!old)S.events.push(e)},old&&(()=>S.events=S.events.filter(x=>x.id!==id)));
+    v=>{if(!v.title.trim())return['Dê um título ao compromisso.','title'];if(!v.date)return['Escolha a data.','date'];v.title=v.title.trim();Object.assign(e,v);if(!old)S.events.push(e)},old&&(()=>S.events=S.events.filter(x=>x.id!==id)));
 }
 function txSheet(id){
   const old=S.tx.find(x=>x.id===id),x=old||{id:uid(),type:'out',desc:'',val:'',date:TODAY(),cat:'Outros',paid:false,card:''};
-  sheet(old?'Lançamento':'Novo lançamento',sel('Tipo','type',x.type,[['out','Saída'],['in','Entrada']])+fld('Descrição','desc',x.desc)+`<div class="two">${fld('Valor (R$)','val',x.val,'number')}${fld('Data / vencimento','date',x.date,'date')}</div>${sel('Categoria','cat',x.cat,CATS.map(c=>[c,c]))}${fld('Cartão (opcional)','card',x.card)}${old?'':fld('Nº de parcelas (valor acima é de cada parcela)','n','1','number')}<label class="f" style="display:flex;gap:8px;align-items:center"><input name="paid" type="checkbox" style="width:20px;margin:0" ${x.paid?'checked':''}> Já pago / recebido</label>`,
-    v=>{const val=parseFloat(v.val);if(!v.desc.trim()||!(val>0)||!v.date)return false;
+  sheet(old?'Lançamento':'Novo lançamento',sel('Tipo','type',x.type,[['out','Saída'],['in','Entrada']])+fld('Descrição','desc',x.desc)+`<div class="two">${fld('Valor (R$)','val',fmtN(x.val),'money')}${fld('Data / vencimento','date',x.date,'date')}</div>${sel('Categoria','cat',x.cat,CATS.map(c=>[c,c]))}${fld('Cartão (opcional)','card',x.card)}${old?'':fld('Nº de parcelas (valor acima é de cada parcela)','n','1','number')}<label class="f" style="display:flex;gap:8px;align-items:center"><input name="paid" type="checkbox" style="width:20px;margin:0" ${x.paid?'checked':''}> Já pago / recebido</label>`,
+    v=>{const val=num(v.val);if(!v.desc.trim())return['Escreva uma descrição.','desc'];if(!(val>0))return['Digite um valor maior que zero, por exemplo 25,90.','val'];if(!v.date)return['Escolha a data ou o vencimento.','date'];v.desc=v.desc.trim();
       if(old){Object.assign(x,{type:v.type,desc:v.desc,val,date:v.date,cat:v.cat,card:v.card,paid:v.paid});return}
       const n=Math.max(1,Math.min(60,parseInt(v.n)||1)),g=n>1?uid():'';
       for(let i=0;i<n;i++)S.tx.push({id:uid(),type:v.type,desc:n>1?`${v.desc} (${i+1}/${n})`:v.desc,val,date:addM(v.date,i),cat:v.cat,card:v.card,paid:i===0&&v.paid,grp:g});
@@ -405,6 +551,10 @@ const act={
   task:i=>taskSheet(i),ev:i=>evSheet(i),tx:i=>txSheet(i),
   add:()=>menu(),exp:()=>exportBk(),imp:()=>$('#bkf').click(),mrg:()=>applyBk('mrg'),rpl:()=>applyBk('rpl'),nt:()=>taskSheet(),ne:()=>evSheet(),nx:()=>txSheet(),close:()=>closeSheet(),esc:()=>escSheet(),ics:()=>$('#icsf').click(),ned:()=>areaSheet(),aed:i=>areaSheet(i),
   ser:async()=>{await syncSer();render()},
+  login:()=>authSheet(false),signup:()=>authSheet(true),forgot:()=>forgot(),
+  cs:async()=>{ST.msg='Sincronizando…';render();await cloudSync();render()},
+  lo:()=>{authReq('logout',null,'POST',AU&&AU.access_token).catch(()=>{});setAU(null);ST.msg='';render()},
+  cm:()=>pickDo('cm'),cc:()=>pickDo('cc'),cl:()=>pickDo('cl'),
   tpl:i=>{S.areas=TPL[i][2].map(([n,c])=>({id:uid(),n,c}));rebuildAreas();V.fa='all';save()}
 };
 document.addEventListener('click',e=>{
