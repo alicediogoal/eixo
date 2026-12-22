@@ -508,7 +508,7 @@ const setAU=a=>{AU=a;try{a?localStorage.setItem('eixo_auth',JSON.stringify(a)):l
 async function authReq(path,body,method='POST',tok){
   const r=await fetch(CLOUD.url+'/auth/v1/'+path,{method,headers:{apikey:CLOUD.key,'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{})},body:body?JSON.stringify(body):undefined});
   const j=await r.json().catch(()=>({}));
-  if(!r.ok)throw Object.assign(new Error(j.msg||j.error_description||j.message||'erro '+r.status),{status:r.status});
+  if(!r.ok)throw Object.assign(new Error(j.msg||j.error_description||j.message||'erro '+r.status),{status:r.status,code:j.error_code||''});
   return j;
 }
 const mkSession=j=>({access_token:j.access_token,refresh_token:j.refresh_token,expires_at:Math.floor(Date.now()/1000)+(j.expires_in||3600),user:j.user});
@@ -593,13 +593,15 @@ async function doAuth(up,email,pw){
 async function forgot(){
   const e=(($('#sheet [name=email]')||{}).value||'').trim();
   if(!e)return aMsg('Digite seu e-mail acima.');
-  try{await authReq('recover',{email:e});aMsg('Enviei um link para o seu e-mail. Abra-o neste aparelho.')}catch(x){aMsg('Não foi possível enviar agora.')}
+  try{await authReq('recover',{email:e});aMsg('Se esse e-mail tem conta no Eixo, o link chega em alguns minutos. Olhe também o spam. Vale só o link do último e-mail.')}
+  catch(x){aMsg(x.status===429?'Muitos pedidos seguidos. Espere uma hora e tente de novo.':x.code==='email_address_not_authorized'?'O Eixo ainda não consegue enviar e-mail para esse endereço.':x.status?'Não foi possível enviar agora. Tente de novo mais tarde.':'Sem conexão com a internet.')}
 }
 function pwSheet(){
   SLBL='Salvar senha';
   sheet('Nova senha',fld('Nova senha (mínimo 8 caracteres)','pw','','password')+'<small id="amsg" style="display:block;margin-top:10px"></small>',
     v=>{if(v.pw.length<8){aMsg('Use pelo menos 8 caracteres.');return false}
-      authReq('user',{password:v.pw},'PUT',AU.access_token).then(()=>{closeSheet();ST.msg='Senha alterada';render()}).catch(()=>aMsg('Não foi possível alterar. Peça um novo link.'));return false});
+      authReq('user',{password:v.pw},'PUT',AU.access_token).then(()=>{closeSheet();toast('Senha alterada');render();return cloudSync().then(c=>{if(c)render()})})
+      .catch(e=>aMsg(e.code==='same_password'?'Essa já é a sua senha atual. Escolha outra ou feche esta janela.':e.code==='weak_password'?'Senha fraca. Misture letras e números.':e.status===401||e.status===403?'O link venceu. Peça um novo em Entrar.':e.status?'Não foi possível alterar. Tente de novo.':'Sem conexão com a internet.'));return false});
   SLBL='Salvar';
 }
 function accCard(){
@@ -616,6 +618,12 @@ function accCard(){
     setAU({access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_at:Math.floor(Date.now()/1000)+(+h.get('expires_in')||3600),user:null});
     history.replaceState(null,'',location.pathname+location.search);
     try{AU.user=await authReq('user',null,'GET',AU.access_token);setAU(AU);if(t==='recovery'){render();pwSheet();return}}catch(e){setAU(null)}
+  }else if(h.get('error_code')||h.get('error')){
+    history.replaceState(null,'',location.pathname+location.search);
+    setTimeout(()=>{ // espera o resto do script carregar
+      if(AU)return toast('Esse link venceu ou já foi usado.');
+      authSheet(false);aMsg('Esse link venceu ou já foi usado. Digite seu e-mail e toque em “Esqueci minha senha” para receber outro.');
+    });
   }
   if(AU&&AU.user)cloudSync().then(c=>{if(c)render()});
   addEventListener('online',()=>{if(AU)cloudSync().then(c=>{if(c)render()})});
