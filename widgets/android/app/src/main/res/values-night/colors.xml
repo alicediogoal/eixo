@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="page">#15122a</color>
+    <color name="card">#211d3c</color>
+    <color name="tx">#f3f1ff</color>
+    <color name="mu">#aca6cc</color>
+    <color name="no">#ff918b</color>
+    <color name="line">#37315a</color>
+    <color name="link">#b0a5ff</color>
+</resources>

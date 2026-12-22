@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:fitsSystemWindows="true" android:fillViewport="true">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="24dp">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/app" android:textSize="28sp" android:textStyle="bold" android:textColor="@color/tx" android:accessibilityHeading="true" />
+    <LinearLayout android:id="@+id/out" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:layout_marginBottom="16dp" android:text="Entre com o mesmo e-mail e senha do Eixo. A senha não fica guardada." android:textSize="16sp" android:textColor="@color/mu" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:labelFor="@id/email" android:text="E-mail" android:textSize="14sp" android:textColor="@color/tx" />
+        <EditText android:id="@+id/email" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:inputType="textEmailAddress" android:autofillHints="emailAddress" android:textColor="@color/tx" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:labelFor="@id/pass" android:text="Senha" android:textSize="14sp" android:textColor="@color/tx" />
+        <EditText android:id="@+id/pass" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:inputType="textPassword" android:autofillHints="password" android:textColor="@color/tx" />
+        <Button android:id="@+id/login" style="@style/Btn.Main" android:text="Entrar" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/in" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+        <TextView android:id="@+id/who" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textSize="16sp" android:textColor="@color/mu" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:text="Colocar na tela inicial" android:textSize="18sp" android:textStyle="bold" android:textColor="@color/tx" android:accessibilityHeading="true" />
+        <Button android:id="@+id/add_day" style="@style/Btn.Main" android:text="Meu dia" />
+        <Button android:id="@+id/add_pay" style="@style/Btn.Main" android:text="A pagar" />
+        <Button android:id="@+id/add_next" style="@style/Btn.Main" android:text="Próximo compromisso" />
+        <Button android:id="@+id/sync" style="@style/Btn.Plain" android:layout_marginTop="32dp" android:text="Atualizar agora" />
+        <Button android:id="@+id/open" style="@style/Btn.Plain" android:text="Abrir o Eixo" />
+        <Button android:id="@+id/logout" style="@style/Btn.Plain" android:text="Sair da conta" />
+    </LinearLayout>
+    <TextView android:id="@+id/msg" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:textSize="16sp" android:textColor="@color/tx" android:accessibilityLiveRegion="polite" />
+</LinearLayout>
+</ScrollView>

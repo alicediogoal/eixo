@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="page">#f3f2fb</color>
+    <color name="card">#ffffff</color>
+    <color name="tx">#1f1a3d</color>
+    <color name="mu">#625d7e</color>
+    <color name="no">#c2372f</color>
+    <color name="line">#dfdcf0</color>
+    <color name="link">#5b4bdb</color>
+    <color name="ac">#5b4bdb</color>
+    <color name="on_ac">#ffffff</color>
+    <color name="on_ac2">#e8e5fb</color>
+</resources>

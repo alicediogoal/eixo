@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Eixo Widgets</string>
+    <string name="w_day">Meu dia</string>
+    <string name="w_pay">A pagar</string>
+    <string name="w_next">Próximo compromisso</string>
+    <string name="d_day">Agenda, tarefas de hoje e o que atrasou</string>
+    <string name="d_pay">Contas em aberto até daqui a 7 dias</string>
+    <string name="d_next">O que vem agora na agenda</string>
+</resources>

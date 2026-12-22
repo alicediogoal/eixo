@@ -1,0 +1,759 @@
+[
+ {
+  "m": {
+   "date": "Terça, 22/12",
+   "agenda": [
+    {
+     "left": "09:00",
+     "text": "Reunião com cliente",
+     "color": "#8e6bbf"
+    },
+    {
+     "left": "19:30",
+     "text": "Ensaio na igreja",
+     "color": "#2a9d8f"
+    }
+   ],
+   "tasks": [
+    {
+     "left": "Hoje",
+     "text": "Comprar presente da mãe",
+     "color": "#8d99ae"
+    },
+    {
+     "left": "15:00",
+     "text": "Editar vídeo do casamento",
+     "color": "#e76f51"
+    }
+   ],
+   "late": [
+    {
+     "left": "20/12",
+     "text": "Entregar resenha",
+     "color": "#3a86ff"
+    }
+   ],
+   "pay": {
+    "total": 464.15,
+    "count": 3,
+    "first": {
+     "name": "Conta de luz",
+     "late": true,
+     "when": "Venceu em 21/12"
+    }
+   },
+   "next": {
+    "time": "09:00",
+    "title": "Reunião com cliente",
+    "when": "Hoje, terça"
+   }
+  },
+  "fit": [
+   {
+    "title": "Agenda",
+    "items": [
+     {
+      "left": "09:00",
+      "text": "Reunião com cliente",
+      "color": "#8e6bbf"
+     },
+     {
+      "left": "19:30",
+      "text": "Ensaio na igreja",
+      "color": "#2a9d8f"
+     }
+    ],
+    "more": 0
+   },
+   {
+    "title": "Tarefas",
+    "items": [
+     {
+      "left": "Hoje",
+      "text": "Comprar presente da mãe",
+      "color": "#8d99ae"
+     },
+     {
+      "left": "15:00",
+      "text": "Editar vídeo do casamento",
+      "color": "#e76f51"
+     }
+    ],
+    "more": 0
+   },
+   {
+    "title": "Atrasado",
+    "late": true,
+    "items": [
+     {
+      "left": "20/12",
+      "text": "Entregar resenha",
+      "color": "#3a86ff"
+     }
+    ],
+    "more": 0
+   }
+  ],
+  "brl": "R$ 464,15"
+ },
+ {
+  "m": {
+   "date": "Terça, 22/12",
+   "agenda": [
+    {
+     "left": "Hoje",
+     "text": "Escala: Fotografia",
+     "color": "#2a9d8f"
+    },
+    {
+     "left": "09:00",
+     "text": "Reunião com cliente",
+     "color": "#8e6bbf"
+    },
+    {
+     "left": "11:00",
+     "text": "Quinzenal",
+     "color": "#2a9d8f"
+    },
+    {
+     "left": "19:30",
+     "text": "Ensaio na igreja",
+     "color": "#2a9d8f"
+    }
+   ],
+   "tasks": [
+    {
+     "left": "Hoje",
+     "text": "Comprar presente da mãe",
+     "color": "#8d99ae"
+    },
+    {
+     "left": "Hoje",
+     "text": "Tarefa com um nome bem comprido para testar o corte número 1",
+     "color": "#8d99ae"
+    },
+    {
+     "left": "Hoje",
+     "text": "Tarefa com um nome bem comprido para testar o corte número 5",
+     "color": "#8d99ae"
+    },
+    {
+     "left": "Hoje",
+     "text": "Tarefa com um nome bem comprido para testar o corte número 7",
+     "color": "#8d99ae"
+    },
+    {
+     "left": "13:00",
+     "text": "Tarefa com um nome bem comprido para testar o corte número 3",
+     "color": "#8d99ae"
+    },
+    {
+     "left": "15:00",
+     "text": "Editar vídeo do casamento",
+     "color": "#e76f51"
+    }
+   ],
+   "late": [
+    {
+     "left": "10/12",
+     "text": "Tarefa com um nome bem comprido para testar o corte número 0",
+     "color": "#8d99ae"
+    },
+    {
+     "left": "12/12",
+     "text": "Tarefa com um nome bem comprido para testar o corte número 2",
+     "color": "#8d99ae"
+    },
+    {
+     "left": "14/12",
+     "text": "Tarefa com um nome bem comprido para testar o corte número 4",
+     "color": "#8d99ae"
+    },
+    {
+     "left": "16/12",
+     "text": "Tarefa com um nome bem comprido para testar o corte número 6",
+     "color": "#8d99ae"
+    },
+    {
+     "left": "18/12",
+     "text": "Tarefa com um nome bem comprido para testar o corte número 8",
+     "color": "#8d99ae"
+    },
+    {
+     "left": "20/12",
+     "text": "Entregar resenha",
+     "color": "#3a86ff"
+    }
+   ],
+   "pay": {
+    "total": 464.15,
+    "count": 3,
+    "first": {
+     "name": "Conta de luz",
+     "late": true,
+     "when": "Venceu em 21/12"
+    }
+   },
+   "next": {
+    "time": "09:00",
+    "title": "Reunião com cliente",
+    "when": "Hoje, terça"
+   }
+  },
+  "fit": [
+   {
+    "title": "Agenda",
+    "items": [
+     {
+      "left": "Hoje",
+      "text": "Escala: Fotografia",
+      "color": "#2a9d8f"
+     },
+     {
+      "left": "09:00",
+      "text": "Reunião com cliente",
+      "color": "#8e6bbf"
+     },
+     {
+      "left": "11:00",
+      "text": "Quinzenal",
+      "color": "#2a9d8f"
+     }
+    ],
+    "more": 1
+   },
+   {
+    "title": "Tarefas",
+    "items": [
+     {
+      "left": "Hoje",
+      "text": "Comprar presente da mãe",
+      "color": "#8d99ae"
+     },
+     {
+      "left": "Hoje",
+      "text": "Tarefa com um nome bem comprido para testar o corte número 1",
+      "color": "#8d99ae"
+     },
+     {
+      "left": "Hoje",
+      "text": "Tarefa com um nome bem comprido para testar o corte número 5",
+      "color": "#8d99ae"
+     }
+    ],
+    "more": 3
+   },
+   {
+    "title": "Atrasado",
+    "late": true,
+    "items": [
+     {
+      "left": "10/12",
+      "text": "Tarefa com um nome bem comprido para testar o corte número 0",
+      "color": "#8d99ae"
+     },
+     {
+      "left": "12/12",
+      "text": "Tarefa com um nome bem comprido para testar o corte número 2",
+      "color": "#8d99ae"
+     }
+    ],
+    "more": 4
+   }
+  ],
+  "brl": "R$ 464,15"
+ },
+ {
+  "m": {
+   "date": "Terça, 22/12",
+   "agenda": [
+    {
+     "left": "Hoje",
+     "text": "Escala: Fotografia",
+     "color": "#2a9d8f"
+    },
+    {
+     "left": "09:00",
+     "text": "Reunião com cliente",
+     "color": "#8e6bbf"
+    },
+    {
+     "left": "11:00",
+     "text": "Quinzenal",
+     "color": "#2a9d8f"
+    },
+    {
+     "left": "19:30",
+     "text": "Ensaio na igreja",
+     "color": "#2a9d8f"
+    }
+   ],
+   "tasks": [
+    {
+     "left": "Hoje",
+     "text": "Comprar presente da mãe",
+     "color": "#8d99ae"
+    },
+    {
+     "left": "Hoje",
+     "text": "Tarefa com um nome bem comprido para testar o corte número 1",
+     "color": "#8d99ae"
+    },
+    {
+     "left": "Hoje",
+     "text": "Tarefa com um nome bem comprido para testar o corte número 5",
+     "color": "#8d99ae"
+    },
+    {
+     "left": "Hoje",
+     "text": "Tarefa com um nome bem comprido para testar o corte número 7",
+     "color": "#8d99ae"
+    },
+    {
+     "left": "13:00",
+     "text": "Tarefa com um nome bem comprido para testar o corte número 3",
+     "color": "#8d99ae"
+    },
+    {
+     "left": "15:00",
+     "text": "Editar vídeo do casamento",
+     "color": "#e76f51"
+    }
+   ],
+   "late": [
+    {
+     "left": "10/12",
+     "text": "Tarefa com um nome bem comprido para testar o corte número 0",
+     "color": "#8d99ae"
+    },
+    {
+     "left": "12/12",
+     "text": "Tarefa com um nome bem comprido para testar o corte número 2",
+     "color": "#8d99ae"
+    },
+    {
+     "left": "14/12",
+     "text": "Tarefa com um nome bem comprido para testar o corte número 4",
+     "color": "#8d99ae"
+    },
+    {
+     "left": "16/12",
+     "text": "Tarefa com um nome bem comprido para testar o corte número 6",
+     "color": "#8d99ae"
+    },
+    {
+     "left": "18/12",
+     "text": "Tarefa com um nome bem comprido para testar o corte número 8",
+     "color": "#8d99ae"
+    },
+    {
+     "left": "20/12",
+     "text": "Entregar resenha",
+     "color": "#3a86ff"
+    }
+   ],
+   "pay": {
+    "total": 464.15,
+    "count": 3,
+    "first": {
+     "name": "Conta de luz",
+     "late": true,
+     "when": "Venceu em 21/12"
+    }
+   },
+   "next": {
+    "time": "Dia todo",
+    "title": "Escala: Fotografia",
+    "when": "Hoje, terça"
+   }
+  },
+  "fit": [
+   {
+    "title": "Agenda",
+    "items": [
+     {
+      "left": "Hoje",
+      "text": "Escala: Fotografia",
+      "color": "#2a9d8f"
+     },
+     {
+      "left": "09:00",
+      "text": "Reunião com cliente",
+      "color": "#8e6bbf"
+     },
+     {
+      "left": "11:00",
+      "text": "Quinzenal",
+      "color": "#2a9d8f"
+     }
+    ],
+    "more": 1
+   },
+   {
+    "title": "Tarefas",
+    "items": [
+     {
+      "left": "Hoje",
+      "text": "Comprar presente da mãe",
+      "color": "#8d99ae"
+     },
+     {
+      "left": "Hoje",
+      "text": "Tarefa com um nome bem comprido para testar o corte número 1",
+      "color": "#8d99ae"
+     },
+     {
+      "left": "Hoje",
+      "text": "Tarefa com um nome bem comprido para testar o corte número 5",
+      "color": "#8d99ae"
+     }
+    ],
+    "more": 3
+   },
+   {
+    "title": "Atrasado",
+    "late": true,
+    "items": [
+     {
+      "left": "10/12",
+      "text": "Tarefa com um nome bem comprido para testar o corte número 0",
+      "color": "#8d99ae"
+     },
+     {
+      "left": "12/12",
+      "text": "Tarefa com um nome bem comprido para testar o corte número 2",
+      "color": "#8d99ae"
+     }
+    ],
+    "more": 4
+   }
+  ],
+  "brl": "R$ 464,15"
+ },
+ {
+  "m": {
+   "date": "Terça, 22/12",
+   "agenda": [
+    {
+     "left": "09:00",
+     "text": "Reunião com cliente",
+     "color": "#8e6bbf"
+    },
+    {
+     "left": "19:30",
+     "text": "Ensaio na igreja",
+     "color": "#2a9d8f"
+    }
+   ],
+   "tasks": [
+    {
+     "left": "Hoje",
+     "text": "Comprar presente da mãe",
+     "color": "#8d99ae"
+    },
+    {
+     "left": "15:00",
+     "text": "Editar vídeo do casamento",
+     "color": "#e76f51"
+    }
+   ],
+   "late": [
+    {
+     "left": "20/12",
+     "text": "Entregar resenha",
+     "color": "#3a86ff"
+    }
+   ],
+   "pay": {
+    "total": 464.15,
+    "count": 3,
+    "first": {
+     "name": "Conta de luz",
+     "late": true,
+     "when": "Venceu em 21/12"
+    }
+   },
+   "next": {
+    "time": "08:00",
+    "title": "Aula",
+    "when": "Amanhã, quarta"
+   }
+  },
+  "fit": [
+   {
+    "title": "Agenda",
+    "items": [
+     {
+      "left": "09:00",
+      "text": "Reunião com cliente",
+      "color": "#8e6bbf"
+     },
+     {
+      "left": "19:30",
+      "text": "Ensaio na igreja",
+      "color": "#2a9d8f"
+     }
+    ],
+    "more": 0
+   },
+   {
+    "title": "Tarefas",
+    "items": [
+     {
+      "left": "Hoje",
+      "text": "Comprar presente da mãe",
+      "color": "#8d99ae"
+     },
+     {
+      "left": "15:00",
+      "text": "Editar vídeo do casamento",
+      "color": "#e76f51"
+     }
+    ],
+    "more": 0
+   },
+   {
+    "title": "Atrasado",
+    "late": true,
+    "items": [
+     {
+      "left": "20/12",
+      "text": "Entregar resenha",
+      "color": "#3a86ff"
+     }
+    ],
+    "more": 0
+   }
+  ],
+  "brl": "R$ 464,15"
+ },
+ {
+  "m": {
+   "date": "Terça, 22/12",
+   "agenda": [],
+   "tasks": [],
+   "late": [],
+   "pay": {
+    "total": 0,
+    "count": 0,
+    "first": null
+   },
+   "next": null
+  },
+  "fit": [],
+  "brl": "R$ 0,00"
+ },
+ {
+  "m": {
+   "date": "Quinta, 31/12",
+   "agenda": [
+    {
+     "left": "10:00",
+     "text": "Dia 31",
+     "color": "#2a9d8f"
+    }
+   ],
+   "tasks": [],
+   "late": [
+    {
+     "left": "10/12",
+     "text": "Tarefa com um nome bem comprido para testar o corte número 0",
+     "color": "#8d99ae"
+    },
+    {
+     "left": "12/12",
+     "text": "Tarefa com um nome bem comprido para testar o corte número 2",
+     "color": "#8d99ae"
+    },
+    {
+     "left": "14/12",
+     "text": "Tarefa com um nome bem comprido para testar o corte número 4",
+     "color": "#8d99ae"
+    },
+    {
+     "left": "16/12",
+     "text": "Tarefa com um nome bem comprido para testar o corte número 6",
+     "color": "#8d99ae"
+    },
+    {
+     "left": "18/12",
+     "text": "Tarefa com um nome bem comprido para testar o corte número 8",
+     "color": "#8d99ae"
+    },
+    {
+     "left": "20/12",
+     "text": "Entregar resenha",
+     "color": "#3a86ff"
+    },
+    {
+     "left": "22/12",
+     "text": "Editar vídeo do casamento",
+     "color": "#e76f51"
+    },
+    {
+     "left": "22/12",
+     "text": "Comprar presente da mãe",
+     "color": "#8d99ae"
+    },
+    {
+     "left": "22/12",
+     "text": "Tarefa com um nome bem comprido para testar o corte número 1",
+     "color": "#8d99ae"
+    },
+    {
+     "left": "22/12",
+     "text": "Tarefa com um nome bem comprido para testar o corte número 3",
+     "color": "#8d99ae"
+    },
+    {
+     "left": "22/12",
+     "text": "Tarefa com um nome bem comprido para testar o corte número 5",
+     "color": "#8d99ae"
+    },
+    {
+     "left": "22/12",
+     "text": "Tarefa com um nome bem comprido para testar o corte número 7",
+     "color": "#8d99ae"
+    }
+   ],
+   "pay": {
+    "total": 514.15,
+    "count": 4,
+    "first": {
+     "name": "Conta de luz",
+     "late": true,
+     "when": "Venceu em 21/12"
+    }
+   },
+   "next": {
+    "time": "10:00",
+    "title": "Dia 31",
+    "when": "Hoje, quinta"
+   }
+  },
+  "fit": [
+   {
+    "title": "Agenda",
+    "items": [
+     {
+      "left": "10:00",
+      "text": "Dia 31",
+      "color": "#2a9d8f"
+     }
+    ],
+    "more": 0
+   },
+   {
+    "title": "Atrasado",
+    "late": true,
+    "items": [
+     {
+      "left": "10/12",
+      "text": "Tarefa com um nome bem comprido para testar o corte número 0",
+      "color": "#8d99ae"
+     },
+     {
+      "left": "12/12",
+      "text": "Tarefa com um nome bem comprido para testar o corte número 2",
+      "color": "#8d99ae"
+     },
+     {
+      "left": "14/12",
+      "text": "Tarefa com um nome bem comprido para testar o corte número 4",
+      "color": "#8d99ae"
+     },
+     {
+      "left": "16/12",
+      "text": "Tarefa com um nome bem comprido para testar o corte número 6",
+      "color": "#8d99ae"
+     },
+     {
+      "left": "18/12",
+      "text": "Tarefa com um nome bem comprido para testar o corte número 8",
+      "color": "#8d99ae"
+     },
+     {
+      "left": "20/12",
+      "text": "Entregar resenha",
+      "color": "#3a86ff"
+     },
+     {
+      "left": "22/12",
+      "text": "Editar vídeo do casamento",
+      "color": "#e76f51"
+     },
+     {
+      "left": "22/12",
+      "text": "Comprar presente da mãe",
+      "color": "#8d99ae"
+     }
+    ],
+    "more": 4
+   }
+  ],
+  "brl": "R$ 514,15"
+ },
+ {
+  "m": {
+   "date": "Domingo, 03/01",
+   "agenda": [],
+   "tasks": [],
+   "late": [
+    {
+     "left": "20/12",
+     "text": "Entregar resenha",
+     "color": "#3a86ff"
+    },
+    {
+     "left": "22/12",
+     "text": "Editar vídeo do casamento",
+     "color": "#e76f51"
+    },
+    {
+     "left": "22/12",
+     "text": "Comprar presente da mãe",
+     "color": "#8d99ae"
+    }
+   ],
+   "pay": {
+    "total": 514.15,
+    "count": 4,
+    "first": {
+     "name": "Conta de luz",
+     "late": true,
+     "when": "Venceu em 21/12"
+    }
+   },
+   "next": {
+    "time": "19:30",
+    "title": "Ensaio na igreja",
+    "when": "Terça, 05/01"
+   }
+  },
+  "fit": [
+   {
+    "title": "Atrasado",
+    "late": true,
+    "items": [
+     {
+      "left": "20/12",
+      "text": "Entregar resenha",
+      "color": "#3a86ff"
+     },
+     {
+      "left": "22/12",
+      "text": "Editar vídeo do casamento",
+      "color": "#e76f51"
+     },
+     {
+      "left": "22/12",
+      "text": "Comprar presente da mãe",
+      "color": "#8d99ae"
+     }
+    ],
+    "more": 0
+   }
+  ],
+  "brl": "R$ 514,15"
+ }
+]

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@drawable/bg" android:clipToOutline="true" android:padding="18dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:baselineAligned="true">
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/w_day" android:textSize="20sp" android:textStyle="bold" android:textColor="@color/tx" android:includeFontPadding="false" android:maxLines="1" />
+        <TextView android:id="@+id/date" android:layout_width="wrap_content" android:layout_height="wrap_content" style="@style/Sm" android:maxLines="1" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/list" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+    <LinearLayout android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical">
+        <TextView android:id="@+id/empty_t" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Dia livre" android:textSize="18sp" android:textStyle="bold" android:textColor="@color/tx" />
+        <TextView android:id="@+id/empty_s" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Nada marcado para hoje." android:textSize="15sp" android:textColor="@color/mu" />
+    </LinearLayout>
+</LinearLayout>

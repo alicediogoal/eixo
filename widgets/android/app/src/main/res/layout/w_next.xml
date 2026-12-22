@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@drawable/bg_ac" android:clipToOutline="true" android:padding="14dp">
+    <TextView android:id="@+id/label" android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/Sm" android:text="Próximo compromisso" android:textColor="@color/on_ac2" android:maxLines="2" />
+    <TextView android:id="@+id/time" android:layout_width="match_parent" android:layout_height="40dp" android:gravity="center_vertical" android:textStyle="bold" android:textColor="@color/on_ac" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14sp" android:autoSizeMaxTextSize="32sp" android:includeFontPadding="false" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:gravity="bottom">
+        <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="14sp" android:textStyle="bold" android:textColor="@color/on_ac" android:maxLines="2" android:ellipsize="end" android:includeFontPadding="false" />
+        <TextView android:id="@+id/when" android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/Sm" android:textColor="@color/on_ac2" android:layout_marginTop="2dp" android:maxLines="1" />
+    </LinearLayout>
+</LinearLayout>
